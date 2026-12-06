@@ -2,7 +2,7 @@
 name: postfast
 description: Schedule and manage social media posts across TikTok, Instagram, Facebook, X (Twitter), YouTube, LinkedIn, Threads, Bluesky, Pinterest, Telegram, and Google Business Profile using the PostFast API. Use when the user wants to schedule social media posts, upload media for social posting, list connected social accounts, check scheduled posts (filtered by account, platform, status or date), delete posts one at a time or up to 100 per call, cross-post content to multiple platforms, manage Google Business Profile posts, geotag posts with real-world places, pick trending pre-cleared TikTok sounds, read or reply to the comments on their posts (social inbox on TikTok, Instagram, Facebook, Threads), triage or moderate comment conversations, generate a connect link so an agency client or their own app's user can connect accounts without a PostFast account, get webhooks when a post publishes or fails or an account disconnects, or automate their social media workflow. PostFast is a SaaS tool, no self-hosting required.
 homepage: https://postfa.st
-version: 1.21.1
+version: 1.22.0
 metadata: {"openclaw":{"emoji":"⚡","primaryEnv":"POSTFAST_API_KEY","requires":{"env":["POSTFAST_API_KEY"]}},"hermes":{"tags":["social-media","scheduling","marketing","automation"],"category":"productivity"}}
 ---
 
@@ -57,7 +57,7 @@ curl -X POST https://api.postfa.st/social-posts \
     "posts": [{
       "content": "Your post text here",
       "mediaItems": [],
-      "scheduledAt": "2027-02-01T10:00:00.000Z",
+      "scheduledAt": "2027-04-01T10:00:00.000Z",
       "socialMediaId": "ACCOUNT_ID_HERE"
     }],
     "controls": {}
@@ -93,7 +93,7 @@ curl -X POST https://api.postfa.st/social-posts \
     "posts": [{
       "content": "Post with image!",
       "mediaItems": [{ "key": "image/uuid.png", "type": "IMAGE", "sortOrder": 0 }],
-      "scheduledAt": "2027-02-01T10:00:00.000Z",
+      "scheduledAt": "2027-04-01T10:00:00.000Z",
       "socialMediaId": "ACCOUNT_ID_HERE"
     }],
     "controls": {}
@@ -316,9 +316,9 @@ curl -X POST https://api.postfa.st/social-posts \
   -H "Content-Type: application/json" \
   -d '{
     "posts": [
-      { "content": "Big announcement!", "mediaItems": [], "scheduledAt": "2027-02-01T09:00:00.000Z", "socialMediaId": "LINKEDIN_ID" },
-      { "content": "Big announcement!", "mediaItems": [], "scheduledAt": "2027-02-01T09:00:00.000Z", "socialMediaId": "X_ID" },
-      { "content": "Big announcement!", "mediaItems": [], "scheduledAt": "2027-02-01T09:00:00.000Z", "socialMediaId": "THREADS_ID" }
+      { "content": "Big announcement!", "mediaItems": [], "scheduledAt": "2027-04-01T09:00:00.000Z", "socialMediaId": "LINKEDIN_ID" },
+      { "content": "Big announcement!", "mediaItems": [], "scheduledAt": "2027-04-01T09:00:00.000Z", "socialMediaId": "X_ID" },
+      { "content": "Big announcement!", "mediaItems": [], "scheduledAt": "2027-04-01T09:00:00.000Z", "socialMediaId": "THREADS_ID" }
     ],
     "controls": {}
   }'
@@ -557,7 +557,7 @@ See [examples/facebook-geotag.json](examples/facebook-geotag.json) and [examples
 
 ```json
 {
-  "posts": [{ "content": "Five things we learned shipping our API", "mediaItems": [], "scheduledAt": "2027-02-01T09:00:00.000Z", "socialMediaId": "THREADS_ID" }],
+  "posts": [{ "content": "Five things we learned shipping our API", "mediaItems": [], "scheduledAt": "2027-04-01T09:00:00.000Z", "socialMediaId": "THREADS_ID" }],
   "controls": { "threadsTopicTag": "Startups" }
 }
 ```
