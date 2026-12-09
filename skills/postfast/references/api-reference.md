@@ -28,7 +28,7 @@ Base URL: `https://api.postfa.st`. Auth: the `pf-api-key` header with the worksp
 | `GET /social-inbox/conversations/:id` | Fetches one conversation with its full reply capability. | 360/minute, 900/5 minutes, 5,400/hour, 54,000/day | [social-inbox.md](social-inbox.md) |
 | `GET /social-inbox/conversations/:id/items` | Lists a conversation's comments and your replies, oldest first by default. | 360/minute, 900/5 minutes, 5,400/hour, 54,000/day | [social-inbox.md](social-inbox.md) |
 | `GET /social-inbox/unread-count` | Total unread comments across all conversations in the workspace. | 360/minute, 900/5 minutes, 5,400/hour, 54,000/day | [social-inbox.md](social-inbox.md) |
-| `POST /social-inbox/items/:id/reply` | Replies publicly under a comment. | 180/minute, 720/hour, 7,200/day | [social-inbox.md](social-inbox.md) |
+| `POST /social-inbox/items/:id/reply` | Replies publicly under a comment. | 180/minute | [social-inbox.md](social-inbox.md) |
 | `POST /social-inbox/items/:id/private-reply` | Instagram only: sends one private reply to a comment. | 120/minute, 1,800/day | [social-inbox.md](social-inbox.md) |
 | `POST /social-inbox/items/:id/state` | Moderates a comment on the platform: hide, unhide, or delete. | 1,200/hour, 12,000/day | [social-inbox.md](social-inbox.md) |
 | `POST /social-inbox/conversations/:id/read` | Marks a conversation read (zeroes its unread count). | 360/minute, 900/5 minutes, 5,400/hour, 54,000/day | [social-inbox.md](social-inbox.md) |
@@ -58,13 +58,15 @@ All API requests must be authenticated with an API key specific to your workspac
 pf-api-key: $POSTFAST_API_KEY
 ```
 
+The API does not accept browser requests from other websites (no CORS), so call it from your server, backend or a script, never from a web page, where anyone who opens the page could read your key.
+
 The same workspace key also works on the [hosted MCP server](https://postfa.st/api-integrations/mcp#api-key) at `https://mcp.postfa.st/mcp`, sent as `Authorization: Bearer $POSTFAST_API_KEY`.
 
 To try the API without writing code, fork the [PostFast API collection on Postman](https://www.postman.com/postfast-api/postfast/collection/a92p98v/postfast-api) and paste your key into its `pf_api_key` variable.
 
 ## Rate Limiting
 
-Rate limits are counted per endpoint, per workspace API key: calls to one endpoint never use another endpoint's budget. Every endpoint has four windows (1 minute, 5 minutes, 1 hour, 24 hours), and exceeding any of them returns a `429`. Each endpoint below lists the windows it sets itself; any window it does not set uses the default.
+Rate limits are counted per endpoint, per workspace API key: calls to one endpoint never use another endpoint's budget. Every endpoint has four windows (1 minute, 5 minutes, 1 hour, 24 hours), and exceeding any of them returns a `429`. Each endpoint below lists the windows it sets itself; any window it does not set uses the default, unless the endpoint says it has no other window.
 
 **Default limits (per endpoint):**
 
