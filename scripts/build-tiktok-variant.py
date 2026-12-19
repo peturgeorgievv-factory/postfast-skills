@@ -7,10 +7,14 @@ a README.md at the zip root plus a frontmatter `name` that matches the portal's
 permanent Skill Name. This script derives a conforming package WITHOUT touching
 the canonical skill:
 
-  - keeps in SKILL.md: intro, Setup, Core Workflow, Social Inbox, Rate Limits,
-    Media Specs, a top-5 gotchas digest, and a Supporting Files index
-  - moves to references/: Common Patterns, Platform-Specific Controls, Helper
-    Endpoints, Common Gotchas, Troubleshooting, Quick Reference, Tips for the Agent
+  - keeps in SKILL.md: intro, Setup, the five everyday steps of Core Workflow
+    (list accounts, text post, media post, cross-post, draft), Social Inbox,
+    Media Specs, a top gotchas digest, and a Supporting Files index
+  - moves to references/: the full Core Workflow, Common Patterns,
+    Platform-Specific Controls, Helper Endpoints, Rate Limits, Webhooks, Common
+    Gotchas, Troubleshooting, Quick Reference, Tips for the Agent
+  - fails when the canonical skill has a section this script does not know, so
+    a new section is never dropped silently (Webhooks was, until 2026-12-19)
   - swaps frontmatter for the TikTok one (name: postfast-social-media-management
     — PERMANENT on the portal, never change it without deleting the listing)
   - writes the TikTok-required README.md (incl. the mandatory disclosure that we
@@ -37,9 +41,18 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, "skills", "postfast")
 SKILL_NAME = "postfast-social-media-management"  # PERMANENT portal Skill Name
 
-KEEP = ["Setup", "Core Workflow", "Social Inbox (Comments)", "Rate Limits",
+KEEP = ["Setup", "Core Workflow", "Social Inbox (Comments)",
         "Media Specs Quick Reference"]
+# Core Workflow is ~20k chars on its own (2026-12): only these steps stay inline,
+# matched by the words after the step number; the whole section also goes to
+# references/core-workflow.md.
+CORE_INLINE = ["List connected accounts", "Schedule a text post",
+               "Schedule a post with media", "Cross-post to multiple platforms",
+               "Create a draft post"]
+CORE_FILE = "core-workflow.md"
 MOVE = {
+    "Rate Limits": "rate-limits.md",
+    "Webhooks": "webhooks-summary.md",
     "Common Patterns": "common-patterns.md",
     "Platform-Specific Controls": "platform-controls-summary.md",
     "Helper Endpoints": "helper-endpoints.md",
@@ -80,7 +93,7 @@ TOP_GOTCHAS = """
 SUPPORTING = """
 ## Supporting Files
 
-Longer reference material lives alongside this file: `references/common-patterns.md` (worked request patterns per platform), `references/platform-controls-summary.md` and `references/platform-controls.md` (every platform-specific control), `references/helper-endpoints.md` (Pinterest boards, YouTube playlists, GBP locations, follower history, place search, connect links), `references/gotchas.md`, `references/troubleshooting.md`, `references/quick-reference.md`, `references/agent-tips.md`, `references/api-reference.md`, `references/media-specs.md`, `references/upload-flow.md`, plus ready-to-adapt request bodies in `examples/` (see `examples/EXAMPLES.md`).
+Longer reference material lives alongside this file: `references/core-workflow.md` (every workflow step in full: listing and filtering posts, deleting, connect links for clients, post analytics, follower history), `references/rate-limits.md` (per-endpoint limits and the 429 rules), `references/webhooks-summary.md` and `references/webhooks.md` (events, signing, retries), `references/social-inbox.md`, `references/common-patterns.md` (worked request patterns per platform), `references/platform-controls-summary.md` and `references/platform-controls.md` (every platform-specific control), `references/helper-endpoints.md` (Pinterest boards, YouTube playlists, GBP locations, follower history, place search, connect links), `references/gotchas.md`, `references/troubleshooting.md`, `references/quick-reference.md`, `references/agent-tips.md`, `references/api-reference.md`, `references/media-specs.md`, `references/upload-flow.md`, plus ready-to-adapt request bodies in `examples/` (see `examples/EXAMPLES.md`).
 """
 
 README = """# PostFast Skill: Social Publishing and Comment Inbox
@@ -150,10 +163,44 @@ def main() -> None:
     if missing:
         sys.exit(f"canonical SKILL.md sections renamed/missing: {missing} — update this script's KEEP/MOVE maps")
 
+    unknown = [k for k in sections if k not in KEEP and k not in MOVE]
+    if unknown:
+        sys.exit(f"canonical SKILL.md has sections this script does not place: {unknown} — add them to KEEP or MOVE")
+
+    # Core Workflow: keep the everyday steps inline, point to the rest.
+    core = re.split(r"(?m)^(### .+)$", sections["Core Workflow"])
+    steps = [(core[i].strip(), core[i + 1]) for i in range(1, len(core), 2)]
+    kept, moved = [], []
+    for head, body in steps:
+        title = re.sub(r"^###\s*\d+\.\s*", "", head)
+        (kept if any(title.startswith(t) for t in CORE_INLINE) else moved).append((head, title, body))
+    missing_steps = [t for t in CORE_INLINE if not any(title.startswith(t) for _, title, _ in kept)]
+    if missing_steps:
+        sys.exit(f"Core Workflow steps renamed/missing: {missing_steps} — update CORE_INLINE")
+    core_inline = core[0] + "".join(head + body for head, _, body in kept)
+    core_inline = core_inline.rstrip() + (
+        "\n\n### More steps\n\nIn `references/" + CORE_FILE + "`: "
+        + "; ".join(title.lower() for _, title, _ in moved) + ".\n\n"
+    )
+
     out = FRONTMATTER.format(name=SKILL_NAME, version=version)
     for k in KEEP:
-        out += f"\n## {k}" + sections[k]
+        out += f"\n## {k}" + (core_inline if k == "Core Workflow" else sections[k])
     out += TOP_GOTCHAS + SUPPORTING
+
+    # In-page links to sections that moved now point at their reference file.
+    def slug(title: str) -> str:
+        return re.sub(r"[^a-z0-9 -]", "", title.lower()).strip().replace(" ", "-")
+
+    for k, fn in MOVE.items():
+        if fn:
+            out = out.replace(f"](#{slug(k)})", f"](references/{fn})")
+    for head, _, _ in moved:
+        out = out.replace(f"](#{slug(head[4:])})", f"](references/{CORE_FILE})")
+    present = {slug(h) for h in re.findall(r"(?m)^#{1,3} (.+)$", out)}
+    dead = sorted(set(re.findall(r"\]\(#([a-z0-9-]+)\)", out)) - present)
+    if dead:
+        sys.exit(f"variant SKILL.md links to sections it no longer has: {dead}")
 
     desc = re.search(r'description: "(.*?)"\n', out, re.S).group(1)
     assert len(desc) <= 1536, f"frontmatter description {len(desc)} > 1536 chars"
@@ -164,9 +211,12 @@ def main() -> None:
     open(os.path.join(build, "README.md"), "w").write(README)
     shutil.copytree(os.path.join(SRC, "references"), os.path.join(build, "references"))
     shutil.copytree(os.path.join(SRC, "examples"), os.path.join(build, "examples"))
+    open(os.path.join(build, "references", CORE_FILE), "w").write("# Core Workflow (PostFast Skill)\n" + sections["Core Workflow"])
     for k, fn in MOVE.items():
         if fn:
-            open(os.path.join(build, "references", fn), "w").write(f"# {k} (PostFast Skill)\n" + sections[k])
+            target = os.path.join(build, "references", fn)
+            assert not os.path.exists(target), f"references/{fn} already exists in the canonical skill: pick another name"
+            open(target, "w").write(f"# {k} (PostFast Skill)\n" + sections[k])
 
     os.makedirs(outdir, exist_ok=True)
     zip_path = os.path.join(outdir, f"{SKILL_NAME}-skill-v{version.split('.')[0]}.zip")
