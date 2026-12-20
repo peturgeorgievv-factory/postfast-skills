@@ -25,8 +25,11 @@ Update flow (see agent-hub memory reference_tiktok_agentic_hub):
   1. Edit the canonical skill, publish to ClawHub, git push (normal loop).
   2. Run:  python3 scripts/build-tiktok-variant.py [version] [outdir]
      e.g.  python3 scripts/build-tiktok-variant.py 1.16.0 /tmp/shared
-     Zip name auto-bumps: postfast-social-media-management-skill-v<major>.zip
-     per TikTok's rule "for subsequent updates, only change the version number".
+     Zip name: postfast-social-media-management-skill-v<UPLOAD_NUMBER>.zip, per
+     TikTok's rule "for subsequent updates, only change the version number".
+     UPLOAD_NUMBER counts uploads to the portal (not the skill's major version):
+     raise it by one before each new upload, so the file is never mistaken for
+     an older download.
   3. TT4B portal -> My Skills -> the skill -> upload new file version with the
      bumped semver + a Version Note. File updates re-enter review (5-7 business
      days); metadata-only edits (description/category/industry) do not.
@@ -40,6 +43,8 @@ import zipfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, "skills", "postfast")
 SKILL_NAME = "postfast-social-media-management"  # PERMANENT portal Skill Name
+# Upload 1 = 2026-08-08 (skill 1.16.0). Upload 2 = 2026-12 (skill 1.23.0).
+UPLOAD_NUMBER = 2
 
 KEEP = ["Setup", "Core Workflow", "Social Inbox (Comments)",
         "Media Specs Quick Reference"]
@@ -219,7 +224,7 @@ def main() -> None:
             open(target, "w").write(f"# {k} (PostFast Skill)\n" + sections[k])
 
     os.makedirs(outdir, exist_ok=True)
-    zip_path = os.path.join(outdir, f"{SKILL_NAME}-skill-v{version.split('.')[0]}.zip")
+    zip_path = os.path.join(outdir, f"{SKILL_NAME}-skill-v{UPLOAD_NUMBER}.zip")
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for root, _, files in os.walk(build):
             for f in sorted(files):
