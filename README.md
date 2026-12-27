@@ -12,13 +12,10 @@ The `postfast` skill follows the [Agent Skills open standard](https://agentskill
 npx skills add peturgeorgievv-factory/postfast-skills
 ```
 
-**Hermes Agent** (as a GitHub tap, or via ClawHub):
+**Hermes Agent** (straight from this repository; Hermes 1.1.0 and later no longer install from ClawHub):
 
 ```bash
-hermes skills tap add peturgeorgievv-factory/postfast-skills
-hermes skills install peturgeorgievv-factory/postfast-skills/postfast
-# or from ClawHub:
-hermes skills search postfast --source clawhub
+hermes skills install peturgeorgievv-factory/postfast-skills/skills/postfast
 ```
 
 **OpenClaw / ClawHub** (use the scoped ref):
