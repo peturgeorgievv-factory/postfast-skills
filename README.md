@@ -34,7 +34,7 @@ clawhub install @peturgeorgievv/postfast
 export POSTFAST_API_KEY="your-api-key"
 ```
 
-The skill teaches your agent the full PostFast API: scheduling, cross-posting, media uploads, drafts, listing posts by account, platform, status or date, deleting posts one at a time or up to 100 per call, analytics (including video watch time and Instagram save rate), follower history, TikTok trending sounds, the Social Inbox for comments, webhooks for published and failed posts and for connected and disconnected accounts, client connect links, and the per-endpoint rate limits.
+The skill teaches your agent the full PostFast API: scheduling, cross-posting, media uploads, drafts, listing posts by account, platform, status or date, editing or rescheduling a post until it goes out, deleting posts one at a time or up to 100 per call, analytics (including video watch time and Instagram save rate), follower history, TikTok trending sounds, the Social Inbox for comments, webhooks for published and failed posts and for connected and disconnected accounts, client connect links, and the per-endpoint rate limits.
 
 ## What's inside
 
