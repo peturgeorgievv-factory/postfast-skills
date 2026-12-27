@@ -12,11 +12,23 @@ The `postfast` skill follows the [Agent Skills open standard](https://agentskill
 npx skills add peturgeorgievv-factory/postfast-skills
 ```
 
-**Hermes Agent** (straight from this repository; Hermes 1.1.0 and later no longer install from ClawHub):
+**Hermes Agent**: add the PostFast MCP server (recommended):
 
 ```bash
-hermes skills install peturgeorgievv-factory/postfast-skills/skills/postfast
+hermes mcp add postfast --command npx \
+  --env POSTFAST_API_KEY=your-api-key \
+  --args -y postfast-mcp
 ```
+
+Or copy this skill into your Hermes skills folder. Read [SKILL.md](skills/postfast/SKILL.md) first, because a copied skill skips Hermes' own scan:
+
+```bash
+git clone --depth 1 https://github.com/peturgeorgievv-factory/postfast-skills
+mkdir -p ~/.hermes/skills
+cp -R postfast-skills/skills/postfast ~/.hermes/skills/
+```
+
+`hermes skills install` does not take this skill: Hermes' scanner refuses community skills whose commands send an API key with `curl`, and every PostFast API call does.
 
 **OpenClaw / ClawHub** (use the scoped ref):
 
@@ -42,7 +54,7 @@ The skill teaches your agent the full PostFast API: scheduling, cross-posting, m
 skills/postfast/
 ├── SKILL.md          # The skill: full API workflow instructions
 ├── references/       # API reference generated from the PostFast docs, platform controls, media specs, upload flow
-└── examples/         # 34 ready-to-use request examples
+└── examples/         # 36 ready-to-use request examples
 ```
 
 ## Guides
