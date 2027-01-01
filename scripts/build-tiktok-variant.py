@@ -43,8 +43,8 @@ import zipfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, "skills", "postfast")
 SKILL_NAME = "postfast-social-media-management"  # PERMANENT portal Skill Name
-# Upload 1 = 2026-08-08 (skill 1.16.0). Upload 2 = 2026-12 (skill 1.23.0).
-UPLOAD_NUMBER = 2
+# Upload 1 = 2026-08-08 (skill 1.16.0). Upload 2 = 2027-01-01 (skill 1.24.0). The next one is 3.
+UPLOAD_NUMBER = 3
 
 KEEP = ["Setup", "Core Workflow", "Social Inbox (Comments)",
         "Media Specs Quick Reference"]
